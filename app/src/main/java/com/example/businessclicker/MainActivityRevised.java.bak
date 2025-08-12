@@ -1,0 +1,925 @@
+package com.example.businessclicker;
+
+import android.app.AlertDialog;
+import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
+import android.content.res.Configuration;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.util.DisplayMetrics;
+import android.view.MotionEvent;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.RelativeLayout;
+import android.widget.SeekBar;
+import android.widget.TextView;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+/**
+ * Main activity for Business Clicker game
+ * Refactored version with components extracted to separate classes
+ */
+public class MainActivityRevised extends AppCompatActivity implements UIInitializer.ProgressDialogHandler {
+
+    // Game components
+    private UIInitializer uiInitializer;
+    private GameDataManager dataManager;
+    private MenuManager menuManager;
+    private SoundVibrationManager soundVibrationManager;
+    private OfflineIncomeManager offlineIncomeManager;
+    private NotificationHelper notificationHelper;
+    private LanguageManager languageManager;
+    private ProgressManager progressManager;
+    private UpgradeManager upgradeManager;
+    private StatisticsManager statisticsManager;
+    private BonusManager bonusManager;
+    private RainManager rainManager;
+    private SnowManager snowManager;
+    
+    // Game state
+    private Business[] businesses;
+    private int[] unlockLevels = {1, 1, 3, 5, 7, 9, 12, 13, 14}; // Unlock levels for all upgrades
+    private int dollars = 0;
+    private Handler handler = new Handler();
+    private boolean soundEnabled = true;
+    private boolean vibrationEnabled = true;
+    private boolean rainEnabled = false;
+    private boolean snowEnabled = false;
+    private String currentLanguage;
+    private boolean isLanguageChange = false;
+    
+    // UI elements
+    private FrameLayout rainEffectContainer;
+    private FrameLayout snowEffectContainer;
+    
+    // Request codes
+    private static final int NOTIFICATION_PERMISSION_REQUEST_CODE = 100;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        
+        // Initialize data manager first
+        dataManager = new GameDataManager(this);
+        
+        // Initialize language manager and apply settings before UI
+        languageManager = new LanguageManager(this, dataManager);
+        languageManager.applyLanguage();
+        
+        // Set content view
+        setContentView(R.layout.activity_main);
+        
+        // Request permissions
+        requestNotificationPermission();
+        
+        // Set orientation based on screen ratio
+        setOrientationBasedOnScreenRatio();
+        
+        // Initialize businesses
+        initBusinesses();
+        
+        // Initialize UI components
+        initializeUIComponents();
+        
+        // Initialize game managers
+        initializeGameManagers();
+        
+        // Load saved data
+        loadData();
+        
+        // Setup click handlers
+        setupClickHandlers();
+        
+        // Update UI with loaded data
+        updateUI();
+        upgradeManager.updateUpgradesVisibility(progressManager.getLevel());
+        
+        // Check offline income
+        checkOfflineIncome();
+        
+        // Start passive income handler
+        handler.postDelayed(passiveIncomeRunnable, 1000);
+        
+        // Start playtime counter
+        statisticsManager.startPlaytimeCounter();
+        
+        // Schedule random bonus appearances
+        bonusManager.startBonusScheduler();
+    }
+    
+    /**
+     * Initialize business objects
+     */
+    private void initBusinesses() {
+        businesses = new Business[]{
+            new Business(getString(R.string.click_power), 200, 0.0, Business.Type.CLICK_POWER, 2.5),
+            new Business(getString(R.string.software), 50, 2.0, Business.Type.PASSIVE_INCOME, 1.5),
+            new Business(getString(R.string.finance), 150, 5.0, Business.Type.PASSIVE_INCOME, 1.5),
+            new Business(getString(R.string.hardware), 350, 6.0, Business.Type.PASSIVE_INCOME, 1.5),
+            new Business(getString(R.string.marketing), 950, 9.0, Business.Type.PASSIVE_INCOME, 1.5),
+            new Business(getString(R.string.network), 1700, 12.0, Business.Type.PASSIVE_INCOME, 1.5),
+            new Business(getString(R.string.advertising), 3200, 15.0, Business.Type.PASSIVE_INCOME, 1.5),
+            new Business(getString(R.string.research), 13500, 50.0, Business.Type.PASSIVE_INCOME, 1.5),
+            new Business(getString(R.string.expansion), 100000, 200.0, Business.Type.PASSIVE_INCOME, 1.5)
+        };
+    }
+    
+    /**
+     * Set orientation based on device screen ratio
+     */
+    private void setOrientationBasedOnScreenRatio() {
+        DisplayMetrics metrics = new DisplayMetrics();
+        getWindowManager().getDefaultDisplay().getMetrics(metrics);
+        
+        float screenRatio = (float) metrics.widthPixels / metrics.heightPixels;
+        
+        // For nearly square devices (like Pixel Fold), allow both orientations
+        if (screenRatio >= 0.85 && screenRatio <= 1.15) {
+            // For square-ish devices, allow any orientation
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_USER);
+        } else {
+            // For regular devices, force landscape
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+        }
+    }
+    
+    /**
+     * Initialize all UI components
+     */
+    private void initializeUIComponents() {
+        // Initialize UI elements
+        uiInitializer = new UIInitializer(this);
+        uiInitializer.initializeUI();
+        
+        // Set progress dialog handler
+        uiInitializer.setProgressDialogHandler(this);
+    }
+    
+    /**
+     * Initialize all game managers
+     */
+    private void initializeGameManagers() {
+        // Create upgrade manager
+        upgradeManager = new UpgradeManager(this, businesses, unlockLevels);
+        
+        // Set UI references in UpgradeManager
+        upgradeManager.setUIReferences(
+            uiInitializer.getUpgradeButtons(),
+            uiInitializer.getLockOverlays(),
+            uiInitializer.getLockTexts(),
+            uiInitializer.getCostTexts(),
+            uiInitializer.getLevelTexts(),
+            uiInitializer.getValueTexts()
+        );
+        
+        // Create sound and vibration manager
+        soundVibrationManager = new SoundVibrationManager(this);
+        
+        // Create progress manager
+        progressManager = new ProgressManager(
+            this, 
+            1, // Initial level
+            0, // Initial progress 
+            upgradeManager, 
+            soundVibrationManager,
+            uiInitializer.getBuildingClickArea()
+        );
+        
+        // Create statistics manager
+        statisticsManager = new StatisticsManager(this, soundVibrationManager, dataManager);
+        
+        // Create menu manager
+        menuManager = new MenuManager(
+            uiInitializer.getDimOverlay(),
+            uiInitializer.getUpgradesMenu(),
+            uiInitializer.getSettingsMenu(),
+            findViewById(R.id.customizationMenu)
+        );
+        
+        // Create rain and snow managers
+        rainEffectContainer = findViewById(R.id.rainEffectContainer);
+        rainManager = new RainManager(this, rainEffectContainer);
+        
+        snowEffectContainer = findViewById(R.id.snowEffectContainer);
+        snowManager = new SnowManager(this, snowEffectContainer);
+        
+        // Create notification helper
+        notificationHelper = new NotificationHelper(this);
+        
+        // Create offline income manager
+        offlineIncomeManager = new OfflineIncomeManager(this);
+        
+        // Create bonus manager
+        bonusManager = new BonusManager(
+            this,
+            uiInitializer.getFallingBonus(),
+            uiInitializer.getMainContainer(),
+            businesses,
+            soundVibrationManager
+        );
+    }
+    
+    /**
+     * Setup all click handlers for UI elements
+     */
+    private void setupClickHandlers() {
+        // Main container for closing menus
+        uiInitializer.getMainContainer().setOnClickListener(v -> {
+            // Close menu when clicking on empty space
+            if (menuManager.getCurrentMenuState() != MenuManager.MenuState.CLOSED) {
+                menuManager.toggleMenu(MenuManager.MenuState.CLOSED);
+            }
+        });
+        
+        // Building click area
+        setupBuildingClickHandler();
+        
+        // Coin image should be visual only, no click handling
+        uiInitializer.getCoinImage().setClickable(false);
+        uiInitializer.getCoinImage().setFocusable(false);
+        
+        // Menu buttons
+        setupMenuButtons();
+        
+        // Business upgrade buttons
+        setupBusinessButtons();
+        
+        // Settings controls
+        setupSettingsControls();
+        
+        // Customization buttons
+        setupCustomizationButtons();
+    }
+    
+    /**
+     * Setup building click area handler
+     */
+    private void setupBuildingClickHandler() {
+        View mainClickArea = uiInitializer.getBuildingClickArea();
+        mainClickArea.setOnTouchListener((v, event) -> {
+            // If menu is open, close it
+            if (menuManager.getCurrentMenuState() != MenuManager.MenuState.CLOSED) {
+                menuManager.toggleMenu(MenuManager.MenuState.CLOSED);
+                return true;
+            }
+            
+            // Get coordinates within View
+            float x = event.getX();
+            float y = event.getY();
+            
+            // Define center of image horizontally
+            float centerX = v.getWidth() / 2f;
+            
+            // Check if click is within horizontal boundaries of building
+            // Use coefficient to limit width of clickable area
+            float horizontalLimit;
+            int level = progressManager.getLevel();
+            if (level >= 13) {
+                horizontalLimit = centerX * 0.6f; // 60% of half-width for building 3
+            } else if (level >= 7) {
+                horizontalLimit = centerX * 0.5f; // 50% of half-width for building 2
+            } else {
+                horizontalLimit = centerX * 0.45f; // 45% of half-width for building 1
+            }
+            
+            // Check only horizontal boundaries
+            if (Math.abs(x - centerX) > horizontalLimit) {
+                return false; // Click outside horizontal boundaries of building
+            }
+            
+            // Process click only on PRESS (ACTION_DOWN)
+            if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                // Animate coin press
+                animateCoinPress();
+                
+                // Calculate money and XP for click
+                int clickValue = GameMechanics.calculateClickValue(businesses[0].level);
+                int xpValue = GameMechanics.calculateXpPerClick(progressManager.getLevel());
+                
+                // Update values and statistics
+                dollars += clickValue;
+                statisticsManager.addToTotalEarned(clickValue);
+                statisticsManager.incrementTotalClicks();
+                boolean leveledUp = progressManager.addExperience(xpValue);
+                
+                // Play sound and vibration
+                soundVibrationManager.playCoinEffects(vibrationEnabled);
+                
+                // Convert coordinates from mainClickArea system to mainContainer
+                float[] clickCoord = new float[2];
+                clickCoord[0] = event.getX();
+                clickCoord[1] = event.getY();
+                
+                // Array to store coordinates in parent view
+                int[] locationInWindow = new int[2];
+                v.getLocationInWindow(locationInWindow);
+                
+                int[] containerLocationInWindow = new int[2];
+                uiInitializer.getMainContainer().getLocationInWindow(containerLocationInWindow);
+                
+                // Calculate absolute coordinates in container context
+                float containerX = clickCoord[0] + locationInWindow[0] - containerLocationInWindow[0];
+                float containerY = clickCoord[1] + locationInWindow[1] - containerLocationInWindow[1];
+                
+                // Show animated coin at click location and text with earnings
+                UIAnimator.showFloatingCoin(this, uiInitializer.getMainContainer(), containerX, containerY, clickValue);
+                
+                // Update UI
+                updateUI();
+                return true;
+            } else if (event.getAction() == MotionEvent.ACTION_UP || event.getAction() == MotionEvent.ACTION_CANCEL) {
+                // Animate coin release
+                animateCoinRelease();
+            }
+            return false;
+        });
+    }
+    
+    /**
+     * Setup menu buttons
+     */
+    private void setupMenuButtons() {
+        // Show upgrades menu
+        uiInitializer.getUpgradeButton().setOnClickListener(v -> {
+            menuManager.toggleMenu(MenuManager.MenuState.UPGRADES_OPEN);
+            upgradeManager.updateUpgradesVisibility(progressManager.getLevel());
+            upgradeManager.updateUpgradePrices();
+        });
+        
+        // Show settings menu
+        uiInitializer.getSettingsButton().setOnClickListener(v -> {
+            menuManager.toggleMenu(MenuManager.MenuState.SETTINGS_OPEN);
+        });
+        
+        // Menu close buttons
+        uiInitializer.getCloseUpgradesButton().setOnClickListener(v -> {
+            menuManager.toggleMenu(MenuManager.MenuState.CLOSED);
+        });
+        
+        uiInitializer.getCloseSettingsButton().setOnClickListener(v -> {
+            // Toggle language
+            currentLanguage = languageManager.toggleLanguage();
+            
+            // Recreate activity to apply language change
+            recreate();
+            
+            // Close settings menu
+            menuManager.toggleMenu(MenuManager.MenuState.CLOSED);
+        });
+        
+        // Dim overlay closes menu on click
+        uiInitializer.getDimOverlay().setOnClickListener(v -> {
+            menuManager.toggleMenu(MenuManager.MenuState.CLOSED);
+        });
+        
+        // Show customization menu
+        uiInitializer.getCustomizationButton().setOnClickListener(v -> {
+            menuManager.toggleMenu(MenuManager.MenuState.CUSTOMIZATION_OPEN);
+        });
+        
+        // Close customization menu
+        uiInitializer.getCloseCustomizationButton().setOnClickListener(v -> {
+            menuManager.toggleMenu(MenuManager.MenuState.CLOSED);
+        });
+    }
+    
+    /**
+     * Setup business upgrade buttons
+     */
+    private void setupBusinessButtons() {
+        uiInitializer.getClickPowerButton().setOnClickListener(v -> purchaseBusiness(0));
+        uiInitializer.getSoftwareButton().setOnClickListener(v -> purchaseBusiness(1));
+        uiInitializer.getFinanceButton().setOnClickListener(v -> purchaseBusiness(2));
+        uiInitializer.getHardwareButton().setOnClickListener(v -> purchaseBusiness(3));
+        uiInitializer.getMarketingButton().setOnClickListener(v -> purchaseBusiness(4));
+        uiInitializer.getNetworkButton().setOnClickListener(v -> purchaseBusiness(5));
+        uiInitializer.getAdvertisingButton().setOnClickListener(v -> purchaseBusiness(6));
+        uiInitializer.getResearchButton().setOnClickListener(v -> purchaseBusiness(7));
+        uiInitializer.getExpansionButton().setOnClickListener(v -> purchaseBusiness(8));
+    }
+    
+    /**
+     * Setup settings controls handlers
+     */
+    private void setupSettingsControls() {
+        // Sound volume slider
+        uiInitializer.getSoundVolumeSlider().setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                float volume = progress / 100f;
+                soundVibrationManager.setSoundVolume(volume);
+                uiInitializer.getSoundVolumeText().setText(progress + "%");
+            }
+            
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {}
+            
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+                // Save settings when user finishes adjusting
+                saveData();
+            }
+        });
+        
+        // Music volume slider
+        uiInitializer.getMusicVolumeSlider().setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                float volume = progress / 100f;
+                soundVibrationManager.setMusicVolume(volume);
+                uiInitializer.getMusicVolumeText().setText(progress + "%");
+                
+                // Start or stop music based on volume
+                if (volume > 0) {
+                    soundVibrationManager.startBackgroundMusic();
+                } else {
+                    soundVibrationManager.pauseBackgroundMusic();
+                }
+            }
+            
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {}
+            
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+                // Save settings when user finishes adjusting
+                saveData();
+            }
+        });
+        
+        // Vibration toggle
+        uiInitializer.getVibrationSettingButton().setOnClickListener(v -> {
+            vibrationEnabled = !vibrationEnabled;
+            uiInitializer.getVibrationStatusText().setText(vibrationEnabled ? getString(R.string.on) : getString(R.string.off));
+            String message = getString(R.string.vibration_status, 
+                    vibrationEnabled ? getString(R.string.enabled) : getString(R.string.disabled));
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+            saveData();
+        });
+        
+        // Reset progress button
+        uiInitializer.getResetProgressButton().setOnClickListener(v -> {
+            showResetConfirmDialog();
+        });
+        
+        // Language setting button
+        findViewById(R.id.languageSettingButton).setOnClickListener(v -> {
+            // Set flag to prevent offline income notification
+            isLanguageChange = true;
+            
+            // Toggle language
+            currentLanguage = languageManager.toggleLanguage();
+            
+            // Update language display
+            uiInitializer.getLanguageStatusText().setText(languageManager.getCurrentLanguageName());
+            
+            // Recreate activity to apply language change
+            recreate();
+        });
+    }
+    
+    /**
+     * Setup customization buttons handlers
+     */
+    private void setupCustomizationButtons() {
+        // Rain effect toggle
+        uiInitializer.getRainSettingButton().setOnClickListener(v -> {
+            // Turn off snow if it's on
+            if (snowEnabled) {
+                snowEnabled = false;
+                uiInitializer.getSnowStatusText().setText(getString(R.string.off));
+                snowManager.toggleSnowEffect(false);
+            }
+            
+            rainEnabled = !rainEnabled;
+            uiInitializer.getRainStatusText().setText(rainEnabled ? getString(R.string.on) : getString(R.string.off));
+            rainManager.toggleRainEffect(rainEnabled);
+            saveData();
+            String message = getString(R.string.rain_status, 
+                    rainEnabled ? getString(R.string.enabled) : getString(R.string.disabled));
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+        });
+        
+        // Snow effect toggle
+        uiInitializer.getSnowSettingButton().setOnClickListener(v -> {
+            // Turn off rain if it's on
+            if (rainEnabled) {
+                rainEnabled = false;
+                uiInitializer.getRainStatusText().setText(getString(R.string.off));
+                rainManager.toggleRainEffect(false);
+            }
+            
+            snowEnabled = !snowEnabled;
+            uiInitializer.getSnowStatusText().setText(snowEnabled ? getString(R.string.on) : getString(R.string.off));
+            snowManager.toggleSnowEffect(snowEnabled);
+            saveData();
+            String message = getString(R.string.snow_status, 
+                    snowEnabled ? getString(R.string.enabled) : getString(R.string.disabled));
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+        });
+    }
+    
+    /**
+     * Load saved game data
+     */
+    private void loadData() {
+        // Load basic game state
+        dollars = dataManager.loadDollars();
+        float soundVolume = dataManager.loadSoundVolume();
+        float musicVolume = dataManager.loadMusicVolume();
+        vibrationEnabled = dataManager.loadVibrationEnabled();
+        rainEnabled = dataManager.loadRainEnabled();
+        snowEnabled = dataManager.loadSnowEnabled();
+        currentLanguage = dataManager.loadLanguage();
+        
+        // Load business levels
+        dataManager.loadBusinessLevels(businesses);
+        
+        // Load player progress
+        progressManager.setLevel(dataManager.loadLevel());
+        progressManager.setLevelProgress(dataManager.loadLevelProgress());
+        
+        // Apply loaded settings
+        soundVibrationManager.setSoundVolume(soundVolume);
+        soundVibrationManager.setMusicVolume(musicVolume);
+        
+        // Set UI components to match loaded settings
+        uiInitializer.getSoundVolumeSlider().setProgress((int)(soundVolume * 100));
+        uiInitializer.getSoundVolumeText().setText((int)(soundVolume * 100) + "%");
+        
+        uiInitializer.getMusicVolumeSlider().setProgress((int)(musicVolume * 100));
+        uiInitializer.getMusicVolumeText().setText((int)(musicVolume * 100) + "%");
+        
+        uiInitializer.getVibrationStatusText().setText(vibrationEnabled ? getString(R.string.on) : getString(R.string.off));
+        
+        // Set weather effects status
+        if (uiInitializer.getRainStatusText() != null) {
+            uiInitializer.getRainStatusText().setText(rainEnabled ? getString(R.string.on) : getString(R.string.off));
+            if (rainEnabled) {
+                rainManager.toggleRainEffect(true);
+            }
+        }
+        
+        if (uiInitializer.getSnowStatusText() != null) {
+            uiInitializer.getSnowStatusText().setText(snowEnabled ? getString(R.string.on) : getString(R.string.off));
+            if (snowEnabled) {
+                snowManager.toggleSnowEffect(true);
+            }
+        }
+        
+        // Set language display
+        if (uiInitializer.getLanguageStatusText() != null) {
+            uiInitializer.getLanguageStatusText().setText(languageManager.getCurrentLanguageName());
+        }
+        
+        // Update building image
+        progressManager.updateBuildingImage();
+    }
+
+    // Implementation of ProgressDialogHandler interface
+    @Override
+    public void showProgressDialog() {
+        statisticsManager.showProgressDialog();
+    }
+    
+    /**
+     * Get current player level for other components
+     */
+    public int getPlayerLevel() {
+        return progressManager.getLevel();
+    }
+    
+    /**
+     * Add bonus amount from BonusManager
+     */
+    public void addBonus(int amount) {
+        // Add the bonus amount
+        dollars += amount;
+        
+        // Update statistics
+        statisticsManager.addToTotalEarned(amount);
+        
+        // Update UI
+        updateUI();
+    }
+
+    /**
+     * Process business purchase
+     * @param businessIndex Index of the business to purchase
+     */
+    private void purchaseBusiness(int businessIndex) {
+        int result = upgradeManager.purchaseBusiness(businessIndex, dollars);
+        int cost = dollars - result;
+        dollars = result;
+        statisticsManager.addToTotalEarned(cost); // Add spent money to total earnings
+        updateUI();
+        upgradeManager.updateUpgradePrices();
+    }
+
+    /**
+     * Update UI with current game state
+     */
+    private void updateUI() {
+        // Update money display
+        UIManager.updateMoneyText(uiInitializer.getMoneyText(), dollars);
+        
+        // Update level progress
+        UIManager.updateLevelProgress(
+            uiInitializer.getLevelText(), 
+            uiInitializer.getLevelProgressText(), 
+            uiInitializer.getLevelProgressBar(), 
+            progressManager.getLevel(), 
+            progressManager.getLevelProgress()
+        );
+        
+        // Update income display
+        UIManager.updateIncomeText(uiInitializer.getPlusIncomeText(), businesses);
+        
+        // Update business levels and incomes
+        upgradeManager.updateUpgradePrices();
+        
+        // Save data
+        saveData();
+    }
+
+    /**
+     * Save game data
+     */
+    private void saveData() {
+        dataManager.saveGameData(
+            dollars, 
+            progressManager.getLevel(), 
+            progressManager.getLevelProgress(),
+            soundVibrationManager.getSoundVolume(),
+            soundVibrationManager.getMusicVolume(),
+            vibrationEnabled, 
+            rainEnabled, 
+            snowEnabled,
+            currentLanguage, 
+            businesses
+        );
+        
+        // Save statistics
+        statisticsManager.saveStats();
+    }
+
+    /**
+     * Runnable for passive income generation
+     */
+    private Runnable passiveIncomeRunnable = new Runnable() {
+        @Override
+        public void run() {
+            double income = 0;
+            for (Business b : businesses) {
+                income += b.getIncome();
+            }
+            int incomeInt = (int) income;
+            dollars += incomeInt;
+            statisticsManager.addToTotalEarned(incomeInt); // Add passive income to total earnings
+            updateUI();
+            handler.postDelayed(this, 1000);
+        }
+    };
+
+    /**
+     * Show confirmation dialog for resetting progress
+     */
+    private void showResetConfirmDialog() {
+        new AlertDialog.Builder(this)
+            .setTitle(R.string.reset_confirm_title)
+            .setMessage(R.string.reset_progress)
+            .setPositiveButton(R.string.confirm_button, (dialog, which) -> {
+                // Reset all upgrades
+                for (Business b : businesses) {
+                    b.level = 0;
+                }
+                
+                // Reset game currency
+                dollars = 0;
+                
+                // Reset player level
+                progressManager.setLevel(1);
+                progressManager.setLevelProgress(0);
+                
+                // Update UI
+                updateUI();
+                upgradeManager.updateUpgradesVisibility(progressManager.getLevel());
+                
+                // Reset weather effects settings
+                rainEnabled = false;
+                snowEnabled = false;
+                rainManager.toggleRainEffect(false);
+                snowManager.toggleSnowEffect(false);
+                
+                if (uiInitializer.getRainStatusText() != null) {
+                    uiInitializer.getRainStatusText().setText(getString(R.string.off));
+                }
+                
+                if (uiInitializer.getSnowStatusText() != null) {
+                    uiInitializer.getSnowStatusText().setText(getString(R.string.off));
+                }
+                
+                // Save reset data
+                saveData();
+                Toast.makeText(MainActivityRevised.this, R.string.reset_progress, Toast.LENGTH_SHORT).show();
+            })
+            .setNegativeButton(R.string.close, null)
+            .show();
+    }
+
+    /**
+     * Request notification permissions (for Android 13+)
+     */
+    private void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != 
+                    android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(
+                    new String[] { android.Manifest.permission.POST_NOTIFICATIONS },
+                    NOTIFICATION_PERMISSION_REQUEST_CODE
+                );
+            }
+        }
+    }
+
+    /**
+     * Check and award offline income when player returns to game
+     */
+    private void checkOfflineIncome() {
+        android.util.Log.d("MainActivity", "Checking offline income");
+        
+        // Skip offline income check if this is a language change
+        if (isLanguageChange) {
+            android.util.Log.d("MainActivity", "Skipping offline income check - language change");
+            return;
+        }
+        
+        // Get total passive income per second from all businesses
+        double totalPassiveIncomePerSecond = upgradeManager.calculateTotalPassiveIncome();
+        
+        android.util.Log.d("MainActivity", "Total passive income per second: " + totalPassiveIncomePerSecond);
+        
+        // If passive income is zero, no need to calculate anything
+        if (totalPassiveIncomePerSecond <= 0) {
+            android.util.Log.d("MainActivity", "No passive income, skipping");
+            return;
+        }
+        
+        // Calculate income
+        OfflineIncomeManager.OfflineEarningResult result = 
+            offlineIncomeManager.calculateOfflineEarnings(totalPassiveIncomePerSecond);
+        
+        android.util.Log.d("MainActivity", "Offline earning result: " + result.earnings + 
+                          ", reachedMaxTime: " + result.reachedMaxTime + 
+                          ", showNotification: " + result.showNotification +
+                          ", offlineTime: " + result.offlineTimeMillis);
+        
+        // Award income if any
+        if (result.earnings > 0) {
+            android.util.Log.d("MainActivity", "Adding offline income: " + result.earnings);
+            dollars += result.earnings;
+            statisticsManager.addToTotalEarned(result.earnings);
+            updateUI();
+            
+            // Show dialog with earned amount
+            showOfflineIncomeDialog(result);
+            
+            // Show notification (if needed)
+            if (result.showNotification) {
+                android.util.Log.d("MainActivity", "Showing notification for offline income");
+                notificationHelper.showOfflineIncomeNotification(
+                    result.earnings, 
+                    result.reachedMaxTime,
+                    result.offlineTimeMillis
+                );
+            } else {
+                android.util.Log.d("MainActivity", "Not showing notification - condition not met");
+            }
+        } else {
+            android.util.Log.d("MainActivity", "No offline income to add");
+        }
+    }
+
+    /**
+     * Show dialog with information about income received in offline mode
+     */
+    private void showOfflineIncomeDialog(OfflineIncomeManager.OfflineEarningResult result) {
+        // Let the offline income manager handle the dialog display
+        offlineIncomeManager.showOfflineIncomeDialog(
+            this, 
+            result, 
+            soundVibrationManager
+        );
+    }
+
+    // Animation methods
+    
+    /**
+     * Animate coin press
+     */
+    private void animateCoinPress() {
+        uiInitializer.getCoinImage().animate()
+            .scaleX(0.85f)
+            .scaleY(0.85f)
+            .setDuration(100)
+            .start();
+    }
+    
+    /**
+     * Animate coin release
+     */
+    private void animateCoinRelease() {
+        uiInitializer.getCoinImage().animate()
+            .scaleX(1.0f)
+            .scaleY(1.0f)
+            .setDuration(100)
+            .start();
+    }
+
+    // Lifecycle methods
+    
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        // Check if orientation needs to be adjusted based on screen ratio
+        setOrientationBasedOnScreenRatio();
+    }
+    
+    @Override
+    protected void onStop() {
+        super.onStop();
+        
+        // Save data and time exiting app
+        saveData();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        handler.removeCallbacks(passiveIncomeRunnable);
+        
+        // Update playtime before exit
+        statisticsManager.updatePlaytimeOnPause();
+        statisticsManager.stopPlaytimeCounter();
+        saveData(); // Save all data, including statistics
+        
+        // Release sound resources
+        if (soundVibrationManager != null) {
+            soundVibrationManager.release();
+        }
+        
+        // Save time exiting app
+        offlineIncomeManager.saveLastOnlineTime();
+        
+        bonusManager.stopBonusScheduler();
+    }
+    
+    @Override
+    protected void onPause() {
+        super.onPause();
+        statisticsManager.updatePlaytimeOnPause();
+        saveData(); // Save all data, including statistics
+        bonusManager.stopBonusScheduler();
+        offlineIncomeManager.saveLastOnlineTime();
+    }
+    
+    @Override
+    protected void onResume() {
+        super.onResume();
+        
+        // Check languageManager initialization
+        if (languageManager != null) {
+            languageManager.applyLanguage();
+        }
+        
+        // Start playtime counter
+        statisticsManager.startPlaytimeCounter();
+        
+        // Start falling bonuses
+        bonusManager.startBonusScheduler();
+        
+        // Update UI only after full initialization
+        if (businesses != null && uiInitializer.getMoneyText() != null) {
+            updateUI();
+        }
+        
+        // Reset language change flag
+        isLanguageChange = false;
+    }
+    
+    /**
+     * Handle permission request results
+     */
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        
+        if (requestCode == NOTIFICATION_PERMISSION_REQUEST_CODE) {
+            // We received a response to the notification permission request
+            // Can add logic to handle the result if needed
+        }
+    }
+} 

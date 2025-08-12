@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Business Clicker</string>
+    
+    <!-- Main UI -->
+    <string name="upgrade">UPGRADE</string>
+    <string name="custom">CUSTOMIZE</string>
+    <string name="settings">SETTINGS</string>
+    
+    <!-- Settings Menu -->
+    <string name="settings_title">Settings</string>
+    <string name="sound_effects">Sound Effects</string>
+    <string name="music">Music</string>
+    <string name="vibration">Vibration</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+    <string name="reset_progress">Reset Progress</string>
+    <string name="change_language">Change Language</string>
+    <string name="reset_confirm_title">Reset Progress?</string>
+    <string name="confirm_button">OK</string>
+    
+    <!-- Customization Menu -->
+    <string name="customization_title">Customization</string>
+    <string name="rain">Rain</string>
+    <string name="snow">Snow</string>
+    <string name="close">Close</string>
+    <string name="weather_effects">Weather Effects</string>
+    
+    <!-- Upgrade Menu -->
+    <string name="upgrades_title">Upgrades</string>
+    <string name="level">Level</string>
+    <string name="current">Current</string>
+    <string name="level_required">Level %1$d</string>
+    <string name="per_click">%1$d$ per click</string>
+    <string name="per_second">%1$.1f $/sec</string>
+    
+    <!-- Upgrades -->
+    <string name="click_power">Click Power</string>
+    <string name="click_power_desc">Double coins per click</string>
+    <string name="software">Software</string>
+    <string name="software_desc">Income per second</string>
+    <string name="finance">Finance</string>
+    <string name="finance_desc">Income per second</string>
+    <string name="hardware">Hardware</string>
+    <string name="hardware_desc">Income per second</string>
+    <string name="marketing">Marketing</string>
+    <string name="marketing_desc">Income per second</string>
+    <string name="network">Network</string>
+    <string name="network_desc">Income per second</string>
+    <string name="advertising">Advertising</string>
+    <string name="advertising_desc">Income per second</string>
+    <string name="research">Research</string>
+    <string name="research_desc">Income per second</string>
+    <string name="expansion">Expansion</string>
+    <string name="expansion_desc">Income per second</string>
+    
+    <!-- Notifications -->
+    <string name="offline_income_title">Offline Income!</string>
+    <string name="offline_income_message">While you were away, you earned $%1$s.</string>
+    <string name="offline_income_limit">For balance reasons, income is limited to 8 hours</string>
+    <string name="offline_time_format">You were away: %1$d h %2$d min %3$d sec</string>
+    <string name="great">Great!</string>
+    
+    <!-- Строки для уведомления об улучшении здания -->
+    <string name="building_upgraded">Headquarters Upgraded!</string>
+    <string name="building_upgraded_details">Congratulations! Your business is growing!</string>
+    <string name="continue_button">Continue</string>
+    
+    <!-- Unlock Messages -->
+    <string name="unlock_message">New upgrade unlocked: %1$s</string>
+    <string name="not_enough_money">Not enough money for upgrade!</string>
+    <string name="level_up">Level up! You are now level %1$d</string>
+    <string name="upgrade_success">%1$s upgraded to level %2$d</string>
+    
+    <!-- Toasts -->
+    <string name="vibration_status">Vibration %1$s</string>
+    <string name="enabled">enabled</string>
+    <string name="disabled">disabled</string>
+    <string name="rain_status">Rain effect %1$s</string>
+    <string name="snow_status">Snow effect %1$s</string>
+    
+    <!-- Профиль -->
+    <string name="profile_title">Profile</string>
+    <string name="profile_level">Level:</string>
+    <string name="profile_total_earned">Total earned:</string>
+    <string name="profile_total_clicks">Total clicks:</string>
+    <string name="profile_playtime">Playtime:</string>
+    <string name="profile_hours">h</string>
+    <string name="profile_minutes">m</string>
+    
+    <!-- Achievements -->
+    <string name="achievements_title">Achievements</string>
+    <string name="achievement_unlocked">Achievement Unlocked: %1$s</string>
+    <string name="achievement_completed">Completed!</string>
+    
+    <!-- Achievement Titles -->
+    <string name="achievement_first_click_title">First Click</string>
+    <string name="achievement_click_master_title">Click Master</string>
+    <string name="achievement_click_millionaire_title">Click Millionaire</string>
+    <string name="achievement_first_income_title">First Income</string>
+    <string name="achievement_money_maker_title">Money Maker</string>
+    <string name="achievement_business_tycoon_title">Business Tycoon</string>
+    <string name="achievement_first_upgrade_title">First Steps</string>
+    <string name="achievement_upgrade_enthusiast_title">Upgrade Enthusiast</string>
+    <string name="achievement_upgrade_master_title">Upgrade Master</string>
+    <string name="achievement_first_building_title">Property Owner</string>
+    <string name="achievement_real_estate_mogul_title">Real Estate Mogul</string>
+    <string name="achievement_empire_builder_title">Empire Builder</string>
+    <string name="achievement_profitable_hour_title">Profitable Hour</string>
+    <string name="achievement_dedicated_manager_title">Dedicated Manager</string>
+    <string name="achievement_business_legend_title">Business Legend</string>
+    
+    <!-- Achievement Descriptions -->
+    <string name="achievement_first_click_desc">Make your first click</string>
+    <string name="achievement_click_master_desc">Reach 1,000 clicks</string>
+    <string name="achievement_click_millionaire_desc">Reach 1,000,000 clicks</string>
+    <string name="achievement_first_income_desc">Earn your first money</string>
+    <string name="achievement_money_maker_desc">Earn 10,000 money</string>
+    <string name="achievement_business_tycoon_desc">Earn 1,000,000 money</string>
+    <string name="achievement_first_upgrade_desc">Buy your first upgrade</string>
+    <string name="achievement_upgrade_enthusiast_desc">Buy 10 upgrades</string>
+    <string name="achievement_upgrade_master_desc">Buy 50 upgrades</string>
+    <string name="achievement_first_building_desc">Buy your first building</string>
+    <string name="achievement_real_estate_mogul_desc">Own 5 buildings</string>
+    <string name="achievement_empire_builder_desc">Own 9 buildings</string>
+    <string name="achievement_profitable_hour_desc">Play for 1 hour</string>
+    <string name="achievement_dedicated_manager_desc">Play for 24 hours</string>
+    <string name="achievement_business_legend_desc">Play for 168 hours</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Outer glow effect -->
+    <path
+        android:fillColor="#FFAA00"
+        android:pathData="M12,2L15.09,8.26L22,9.27L17,14.14L18.18,21.02L12,17.77L5.82,21.02L7,14.14L2,9.27L8.91,8.26L12,2M12,4.21L9.91,8.43L5.17,9.13L8.59,12.46L7.77,17.17L12,14.89L16.23,17.17L15.41,12.46L18.83,9.13L14.09,8.43L12,4.21Z"
+        android:strokeWidth="0.5"
+        android:strokeColor="#FFFFFF"/>
+    
+    <!-- Inner star with gradient effect -->
+    <path
+        android:fillColor="#FFD700"
+        android:pathData="M12,5L14.5,10L20,10.8L16,14.7L17,20.2L12,17.5L7,20.2L8,14.7L4,10.8L9.5,10L12,5Z"/>
+</vector>

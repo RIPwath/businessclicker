@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:id="@+id/mainContainer"
+    android:clickable="true"
+    android:focusable="true"
+    tools:context=".MainActivity">
+
+    <!-- Фоновое изображение -->
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:src="@drawable/background"
+        android:scaleType="centerCrop" />
+
+    <!-- Дождь эффект (поверх фона, но под всеми другими элементами) -->
+    <include layout="@layout/layout_rain_effect" />
+    
+    <!-- Снег эффект (поверх фона, но под всеми другими элементами) -->
+    <include layout="@layout/layout_snow_effect" />
+
+    <!-- Область нажатия для здания (теперь видимая) -->
+    <ImageView
+        android:id="@+id/buildingClickArea"
+        android:layout_width="700dp"
+        android:layout_height="700dp"
+        android:layout_alignParentBottom="true"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="-95dp"
+        android:paddingBottom="0dp"
+        android:src="@drawable/building1"
+        android:scaleType="fitCenter"
+        android:clickable="true"
+        android:focusable="true"
+        android:contentDescription="Business Building" />
+
+    <!-- Счетчик денег вверху слева -->
+    <include
+        layout="@layout/layout_money_counter"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentTop="true" />
+
+    <!-- Панель прогресса внизу слева -->
+    <include
+        layout="@layout/layout_progress_bar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:layout_alignParentStart="true"
+        android:layout_marginBottom="35dp"
+        android:layout_marginStart="8dp" />
+
+    <!-- Панель с кнопками меню внизу справа -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:layout_alignParentEnd="true"
+        android:layout_marginBottom="35dp"
+        android:layout_marginEnd="8dp">
+        
+        <include layout="@layout/layout_menu_buttons" />
+    </LinearLayout>
+
+    <!-- Затемнение фона при открытии меню -->
+    <View
+        android:id="@+id/dimOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/background_dim"
+        android:visibility="gone" />
+
+    <!-- Боковое меню улучшений (выезжает справа) -->
+    <include layout="@layout/layout_upgrades_menu" 
+        android:id="@+id/upgradesMenu" />
+
+    <!-- Боковое меню кастомизации (выезжает справа) -->
+    <include layout="@layout/layout_customization_menu" 
+        android:id="@+id/customizationMenu" />
+
+    <!-- Боковое меню настроек (выезжает справа) -->
+    <include layout="@layout/layout_settings_menu" 
+        android:id="@+id/settingsMenu" />
+
+    <!-- Монета над зданием (размещена перед плавающей анимацией, чтобы быть ниже) -->
+    <include layout="@layout/layout_coin_image"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerHorizontal="true"
+        android:layout_centerVertical="true" />
+
+    <!-- Плавающая анимация монеты при клике (теперь поверх монеты) -->
+    <include layout="@layout/layout_floating_coin" />
+
+    <!-- Падающий бонус -->
+    <ImageView
+        android:id="@+id/fallingBonus"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:src="@drawable/bonus"
+        android:visibility="gone"
+        android:clickable="true"
+        android:focusable="true"
+        android:contentDescription="Falling Bonus" />
+
+</RelativeLayout>

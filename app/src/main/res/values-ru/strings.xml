@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Business Clicker</string>
+    
+    <!-- Main UI -->
+    <string name="upgrade">УЛУЧШЕНИЯ</string>
+    <string name="custom">КАСТОМИЗАЦИЯ</string>
+    <string name="settings">НАСТРОЙКИ</string>
+    
+    <!-- Settings Menu -->
+    <string name="settings_title">Настройки</string>
+    <string name="sound_effects">Звуковые эффекты</string>
+    <string name="music">Музыка</string>
+    <string name="vibration">Вибрация</string>
+    <string name="on">Вкл</string>
+    <string name="off">Выкл</string>
+    <string name="reset_progress">Сбросить прогресс</string>
+    <string name="change_language">Сменить язык</string>
+    <string name="reset_confirm_title">Сбросить прогресс?</string>
+    <string name="confirm_button">ОК</string>
+    
+    <!-- Customization Menu -->
+    <string name="customization_title">Кастомизация</string>
+    <string name="rain">Дождь</string>
+    <string name="snow">Снег</string>
+    <string name="close">Закрыть</string>
+    <string name="rain_effect">Эффект дождя</string>
+    <string name="snow_effect">Эффект снега</string>
+    <string name="weather_effects">Эффекты погоды</string>
+    
+    <!-- Upgrade Menu -->
+    <string name="upgrades_title">Улучшения</string>
+    <string name="level">Уровень</string>
+    <string name="current">Текущий</string>
+    <string name="level_required">Уровень %1$d</string>
+    <string name="per_click">%1$d$ за клик</string>
+    <string name="per_second">%1$.1f $/сек</string>
+    
+    <!-- Upgrades -->
+    <string name="click_power">Сила Клика</string>
+    <string name="click_power_desc">Удвоить монеты за клик</string>
+    <string name="software">Программное Обеспечение</string>
+    <string name="software_desc">+$2 в секунду</string>
+    <string name="finance">Финансы</string>
+    <string name="finance_desc">+$5 в секунду</string>
+    <string name="hardware">Оборудование</string>
+    <string name="hardware_desc">+$6 в секунду</string>
+    <string name="marketing">Маркетинг</string>
+    <string name="marketing_desc">+$9 в секунду</string>
+    <string name="network">Сеть</string>
+    <string name="network_desc">+$12 в секунду</string>
+    <string name="advertising">Реклама</string>
+    <string name="advertising_desc">+$15 в секунду</string>
+    <string name="research">Исследования</string>
+    <string name="research_desc">+$50 в секунду</string>
+    <string name="expansion">Расширение</string>
+    <string name="expansion_desc">+$200 в секунду</string>
+    
+    <!-- Notifications -->
+    <string name="offline_income_title">Офлайн-доход получен!</string>
+    <string name="offline_income_message">Пока вас не было, вы заработали $%1$s.</string>
+    <string name="offline_income_limit">Максимальное время офлайн-дохода (8 часов) достигнуто.</string>
+    <string name="offline_time_format">Вы отсутствовали: %1$d ч %2$d мин %3$d сек</string>
+    <string name="great">Отлично!</string>
+    
+    <!-- Строки для уведомления об улучшении здания -->
+    <string name="building_upgraded">Главный офис улучшен!</string>
+    <string name="building_upgraded_details">Поздравляем! Ваш бизнес растет!</string>
+    <string name="continue_button">Продолжить</string>
+    
+    <!-- Unlock Messages -->
+    <string name="unlock_message">Разблокировано новое улучшение: %1$s</string>
+    <string name="not_enough_money">Недостаточно денег для улучшения!</string>
+    <string name="level_up">Уровень повышен! Теперь у вас уровень %1$d</string>
+    <string name="upgrade_success">%1$s улучшен до уровня %2$d</string>
+    
+    <!-- Toasts -->
+    <string name="vibration_status">Вибрация %1$s</string>
+    <string name="enabled">включена</string>
+    <string name="disabled">выключена</string>
+    <string name="rain_status">Эффект дождя %1$s</string>
+    <string name="snow_status">Эффект снега %1$s</string>
+    
+    <!-- Профиль -->
+    <string name="profile_title">Профиль</string>
+    <string name="profile_level">Уровень:</string>
+    <string name="profile_total_earned">Всего заработано:</string>
+    <string name="profile_total_clicks">Всего кликов:</string>
+    <string name="profile_playtime">Время в игре:</string>
+    <string name="profile_hours">ч</string>
+    <string name="profile_minutes">м</string>
+    
+    <!-- Achievements -->
+    <string name="achievements_title">Достижения</string>
+    <string name="achievement_unlocked">Достижение разблокировано: %1$s</string>
+    <string name="achievement_completed">Выполнено!</string>
+    
+    <!-- Achievement Titles -->
+    <string name="achievement_first_click_title">Первый Клик</string>
+    <string name="achievement_click_master_title">Мастер Кликов</string>
+    <string name="achievement_click_millionaire_title">Клик-Миллионер</string>
+    <string name="achievement_first_income_title">Первый Доход</string>
+    <string name="achievement_money_maker_title">Денежный Магнат</string>
+    <string name="achievement_business_tycoon_title">Бизнес-Магнат</string>
+    <string name="achievement_first_upgrade_title">Первые Шаги</string>
+    <string name="achievement_upgrade_enthusiast_title">Энтузиаст Улучшений</string>
+    <string name="achievement_upgrade_master_title">Мастер Улучшений</string>
+    <string name="achievement_first_building_title">Владелец Недвижимости</string>
+    <string name="achievement_real_estate_mogul_title">Магнат Недвижимости</string>
+    <string name="achievement_empire_builder_title">Строитель Империи</string>
+    <string name="achievement_profitable_hour_title">Прибыльный Час</string>
+    <string name="achievement_dedicated_manager_title">Преданный Менеджер</string>
+    <string name="achievement_business_legend_title">Легенда Бизнеса</string>
+    
+    <!-- Achievement Descriptions -->
+    <string name="achievement_first_click_desc">Сделайте свой первый клик</string>
+    <string name="achievement_click_master_desc">Достигните 1 000 кликов</string>
+    <string name="achievement_click_millionaire_desc">Достигните 1 000 000 кликов</string>
+    <string name="achievement_first_income_desc">Заработайте свои первые деньги</string>
+    <string name="achievement_money_maker_desc">Заработайте 10 000 денег</string>
+    <string name="achievement_business_tycoon_desc">Заработайте 1 000 000 денег</string>
+    <string name="achievement_first_upgrade_desc">Купите своё первое улучшение</string>
+    <string name="achievement_upgrade_enthusiast_desc">Купите 10 улучшений</string>
+    <string name="achievement_upgrade_master_desc">Купите 50 улучшений</string>
+    <string name="achievement_first_building_desc">Купите своё первое здание</string>
+    <string name="achievement_real_estate_mogul_desc">Владейте 5 зданиями</string>
+    <string name="achievement_empire_builder_desc">Владейте 9 зданиями</string>
+    <string name="achievement_profitable_hour_desc">Играйте в течение 1 часа</string>
+    <string name="achievement_dedicated_manager_desc">Играйте в течение 24 часов</string>
+    <string name="achievement_business_legend_desc">Играйте в течение 168 часов</string>
+</resources>

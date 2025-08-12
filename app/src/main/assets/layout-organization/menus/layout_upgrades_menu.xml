@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/upgradesMenu"
+    android:layout_width="300dp"
+    android:layout_height="match_parent"
+    android:layout_alignParentEnd="true"
+    android:background="@color/dark_blue"
+    android:visibility="gone"
+    android:elevation="10dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:translationX="300dp">
+
+    <LinearLayout
+        android:id="@+id/upgradesContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/upgrades_title"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:textColor="@color/white"
+            android:gravity="center"
+            android:padding="16dp"/>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/light_gray"
+            android:layout_marginBottom="16dp"/>
+
+        <!-- All upgrade items -->
+        <include layout="@layout/layout_click_power_upgrade" />
+        <include layout="@layout/layout_software_upgrade" />
+        <include layout="@layout/layout_finance_upgrade" />
+        <include layout="@layout/layout_hardware_upgrade" />
+        <include layout="@layout/layout_marketing_upgrade" />
+        <include layout="@layout/layout_network_upgrade" />
+        <include layout="@layout/layout_advertising_upgrade" />
+        <include layout="@layout/layout_research_upgrade" />
+        <include layout="@layout/layout_expansion_upgrade" />
+
+        <!-- Кнопка закрытия меню -->
+        <Button
+            android:id="@+id/closeUpgradesButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/close"
+            android:textColor="@color/white"
+            android:background="@drawable/menu_button_background"
+            android:layout_marginTop="16dp"
+            android:padding="12dp"/>
+    </LinearLayout>
+</ScrollView> 
